@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Học Tiếng Trung Galaxy Pro</title>
+    <script src="https://unpkg.com/pinyin-pro"></script>
+    <script src="data.js"></script>
+    <style>
+        :root { --primary: #00d2ff; --glass: rgba(255, 255, 255, 0.15); }
+        body { margin: 0; background: #000; overflow: hidden; font-family: -apple-system, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; color: white; }
+        .stars, .twinkling { position: absolute; top:0; left:0; right:0; bottom:0; width:100%; height:100%; display:block; }
+        .stars { background:#000 url(https://www.script-tutorials.com/demos/259/images/stars.png) repeat top center; z-index:0; }
+        .twinkling { background:transparent url(https://www.script-tutorials.com/demos/259/images/twinkling.png) repeat top center; z-index:1; animation:move-twink-back 200s linear infinite; }
+        @keyframes move-twink-back { from {background-position:0 0;} to {background-position:-10000px 5000px;} }
+        .app-container { position: relative; z-index: 2; width: 92%; max-width: 400px; }
+        .tabs-row { display: flex; gap: 5px; margin-bottom: 20px; }
+        .tabs-row button { flex: 1; padding: 12px 5px; border-radius: 12px; border: none; background: var(--glass); color: white; font-weight: bold; cursor: pointer; backdrop-filter: blur(5px); font-size: 13px; }
+        .active { background: var(--primary) !important; color: black !important; }
+        .card { background: var(--glass); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.2); border-radius: 30px; padding: 30px 15px; min-height: 320px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; margin-bottom: 20px; }
+        h1 { font-size: 45px; margin: 0; text-shadow: 0 0 15px var(--primary); word-break: break-all; }
+        .pinyin { font-size: 22px; color: var(--primary); margin: 15px 0 5px; font-weight: 600; min-height: 26px; }
+        .meaning { font-size: 20px; color: #ddd; min-height: 24px; }
+        .speaker-icon { margin-top: 15px; font-size: 30px; cursor: pointer; background: rgba(255,255,255,0.1); width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 1px solid var(--primary); }
+        .search-wrapper { position: relative; width: 100%; margin-bottom: 12px; }
+        input, select { width: 100%; padding: 16px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.5); color: white; margin-bottom: 12px; font-size: 16px; outline: none; box-sizing: border-box; }
+        .clear-btn { position: absolute; right: 15px; top: 35%; color: #888; font-size: 24px; cursor: pointer; }
+        .btn-main { background: #6c5ce7; color: white; padding: 18px; border-radius: 15px; border: none; font-weight: bold; font-size: 18px; cursor: pointer; width: 100%; }
+        .hidden { display: none !important; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="stars"></div><div class="twinkling"></div>
+    <div class="app-container">
+        <div class="tabs-row">
+            <button id="tab-flash" class="active" onclick="switchTab('flash')">Flashcard</button>
+            <button id="tab-learned" onclick="switchTab('learned')">Đã học</button>
+            <button id="tab-search" onclick="switchTab('search')">Dịch thuật</button>
+        </div>
+
+        <div id="flash-section">
+            <select id="topic-select" onchange="changeTopic('flash')">
+                <option value="travel">Chủ đề: Du lịch (200 từ)</option>
+                <option value="cooking">Chủ đề: Nấu ăn (200 từ)</option>
+                <option value="life">Chủ đề: Đời sống (200 từ)</option>
+                <option value="shopping">Chủ đề: Mua sắm (200 từ)</option>
+                <option value="office">Chủ đề: Công sở (200 từ)</option>
+            </select>
+            <div class="card" onclick="toggleResult('flash')">
+                <h1 id="hz">...</h1>
+                <div id="flash-res" class="hidden">
+                    <p id="py" class="pinyin"></p>
+                    <p id="vn" class="meaning"></p>
+                    <div class="speaker-icon" onclick="event.stopPropagation(); speak(currentWord.h)">🔊</div>
+                </div>
+                <p id="hint" style="font-size: 12px; color: #888; margin-top: 20px;">(Chạm vào từ để xem đáp án)</p>
+            </div>
+            <button class="btn-main" onclick="nextWord('flash')">TỪ TIẾP THEO</button>
+        </div>
+
+        <div id="learned-section" class="hidden">
+            <select id="learned-topic-select" onchange="changeTopic('learned')">
+                <option value="Sân bay & Du lịch">Sân bay & Du lịch</option>
+                <option value="Nhà hàng & Ăn uống">Nhà hàng & Ăn uống</option>
+                <option value="Khách sạn & Nghỉ ngơi">Khách sạn & Nghỉ ngơi</option>
+                <option value="Mua sắm">Mua sắm</option>
+                <option value="Sức khỏe & Khẩn cấp">Sức khỏe & Khẩn cấp</option>
+                <option value="Từ vựng phát sinh (Tổng hợp)">Từ vựng tổng hợp</option>
+            </select>
+            <div class="card" onclick="toggleResult('learned')">
+                <h1 id="l-hz">...</h1>
+                <div id="learned-res" class="hidden">
+                    <p id="l-py" class="pinyin"></p>
+                    <p id="l-vn" class="meaning"></p>
+                    <div class="speaker-icon" onclick="event.stopPropagation(); speak(currentWord.h)">🔊</div>
+                </div>
+                <p id="l-hint" style="font-size: 12px; color: #888; margin-top: 20px;">(Chạm vào từ để xem đáp án)</p>
+            </div>
+            <button class="btn-main" onclick="nextWord('learned')">TỪ TIẾP THEO</button>
+        </div>
+
+        <div id="search-section" class="hidden">
+            <div class="search-wrapper">
+                <input type="text" id="search-input" placeholder="Nhập tiếng Việt...">
+                <div class="clear-btn" onclick="document.getElementById('search-input').value='';">×</div>
+            </div>
+            <button class="btn-main" onclick="translateText()">DỊCH SANG TIẾNG TRUNG</button>
+            <div class="card" style="min-height: 250px; margin-top: 20px;">
+                <div id="loader" class="loader hidden"></div>
+                <div id="search-result-box">
+                    <h1 id="res-hz">?</h1>
+                    <p id="res-py" class="pinyin"></p>
+                    <p id="res-vn" class="meaning"></p>
+                    <div id="res-speaker" class="speaker-icon hidden" onclick="speak(document.getElementById('res-hz').innerText)">🔊</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { pinyin } = pinyinPro;
+        let currentWord = {};
+
+        function switchTab(tab) {
+            document.getElementById('flash-section').classList.toggle('hidden', tab !== 'flash');
+            document.getElementById('learned-section').classList.toggle('hidden', tab !== 'learned');
+            document.getElementById('search-section').classList.toggle('hidden', tab !== 'search');
+            document.querySelectorAll('.tabs-row button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            if(tab !== 'search') nextWord(tab);
+        }
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'zh-CN';
+            msg.rate = 0.85;
+            window.speechSynthesis.speak(msg);
+        }
+
+        function nextWord(tab) {
+            if (!window.dictionary) { setTimeout(() => nextWord(tab), 500); return; }
+            let dataSrc = (tab === 'flash') ? window.dictionary : window.learnedVocabulary;
+            let topic = document.getElementById(tab === 'flash' ? 'topic-select' : 'learned-topic-select').value;
+            const words = dataSrc[topic];
+            currentWord = words[Math.floor(Math.random() * words.length)];
+            let prefix = (tab === 'flash') ? '' : 'l-';
+            document.getElementById(prefix + 'hz').innerText = currentWord.h;
+            document.getElementById(prefix + 'py').innerText = pinyin(currentWord.h);
+            document.getElementById(prefix + 'vn').innerText = currentWord.v;
+            document.getElementById((tab === 'flash' ? 'flash' : 'learned') + '-res').classList.add('hidden');
+            document.getElementById(prefix + 'hint').classList.remove('hidden');
+        }
+
+        function toggleResult(tab) {
+            let prefix = (tab === 'flash') ? '' : 'l-';
+            document.getElementById((tab === 'flash' ? 'flash' : 'learned') + '-res').classList.remove('hidden');
+            document.getElementById(prefix + 'hint').classList.add('hidden');
+            speak(currentWord.h);
+        }
+
+        function changeTopic(tab) { nextWord(tab); }
+
+        async function translateText() {
+            const input = document.getElementById('search-input').value.trim();
+            if (!input) return;
+            const loader = document.getElementById('loader');
+            const resBox = document.getElementById('search-result-box');
+            loader.classList.remove('hidden'); resBox.classList.add('hidden');
+            try {
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=vi&tl=zh-CN&dt=t&q=${encodeURIComponent(input)}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data && data[0]) {
+                    let text = ""; data[0].forEach(item => { if (item[0]) text += item[0]; });
+                    document.getElementById('res-hz').innerText = text;
+                    document.getElementById('res-py').innerText = pinyin(text);
+                    document.getElementById('res-vn').innerText = `(${input})`;
+                    document.getElementById('res-speaker').classList.remove('hidden');
+                    speak(text);
+                }
+            } catch (error) { document.getElementById('res-hz').innerText = "Lỗi!"; }
+            finally { loader.classList.add('hidden'); resBox.classList.remove('hidden'); }
+        }
+
+        window.onload = () => { setTimeout(() => nextWord('flash'), 800); };
+    </script>
+</body>
+</html>
